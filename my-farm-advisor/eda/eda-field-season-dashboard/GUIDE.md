@@ -87,13 +87,17 @@ set so a reader can tell a default from a local choice.
 ## Figure Contract
 
 - Four stacked panels, one shared x axis, month ticks only where the season has data.
+  Each panel is numbered and named with its metric (`01 · NDVI`, `02 · Precipitation`,
+  `03 · Temperature and extremes`, `04 · Cumulative GDD`) before any descriptive phrase,
+  so the required four are identifiable without reading the y axis.
 - Thin vertical rules at every in-season NDVI scene date cross all four panels; that is
   how alignment is demonstrated, not asserted.
 - NDVI gaps longer than 25 days are shaded and labeled "no Sentinel scene".
 - The NDVI y axis starts at 0 and autoscales upward; `--ndvi-full-scale` pins it to 0–1.
 - Every axis carries units. Legends name the encoding, not the column.
 - Captions sit in a strip under the panels, at most six, each one sentence with the
-  numbers that produced it.
+  numbers that produced it and a parenthetical naming the panel(s) it summarizes
+  (`(NDVI panel)`, `(precipitation panel)`, …).
 - The footer names the season window, the scene count inside and outside it, and all
   four input sources.
 

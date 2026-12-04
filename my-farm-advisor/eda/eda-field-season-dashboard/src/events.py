@@ -280,7 +280,8 @@ def build_captions(
     if peak is not None:
         captions.append(
             f"NDVI peaks at {peak.value:.2f} on {_fmt_date(peak.start)}, "
-            f"{gdd_at(frame, peak.start):.0f} GDD into a {metrics.gdd_total:.0f} GDD season."
+            f"{gdd_at(frame, peak.start):.0f} GDD into a {metrics.gdd_total:.0f} GDD season "
+            f"(NDVI and GDD panels)."
         )
 
     rise = _event(events, "ndvi_rise")
@@ -288,7 +289,7 @@ def build_captions(
         detail = rise.detail
         captions.append(
             f"Rapid green-up between {_fmt_date(rise.start)} and {_fmt_date(rise.end)}: NDVI "
-            f"{detail['from']:.2f} to {detail['to']:.2f} (+{rise.value:.2f})."
+            f"{detail['from']:.2f} to {detail['to']:.2f}, {rise.value:+.2f} (NDVI panel)."
         )
 
     dip = _event(events, "ndvi_dip")
@@ -296,44 +297,46 @@ def build_captions(
         detail = dip.detail
         captions.append(
             f"Season-end decline between {_fmt_date(dip.start)} and {_fmt_date(dip.end)}: "
-            f"NDVI {detail['from']:.2f} to {detail['to']:.2f} "
-            f"({detail['relative'] * 100:.0f}%)."
+            f"NDVI {detail['from']:.2f} to {detail['to']:.2f}, "
+            f"{detail['relative'] * 100:.0f}% (NDVI panel)."
         )
 
     rain = _event(events, "heavy_rain")
-    heavy_total = int((field_year.season["PRECTOTCORR"] >= config["heavy_rain_mm"]).sum())
     if rain is not None:
         captions.append(
             f"Wettest day {_fmt_date(rain.start)}: {rain.value:.0f} mm; "
             f"{metrics.precip_total_mm:.0f} mm fell across {metrics.days} days, "
-            f"{metrics.precip_wet_days} of them wet."
+            f"{metrics.precip_wet_days} of them wet (precipitation panel)."
         )
     else:
         captions.append(
             f"{metrics.precip_total_mm:.0f} mm fell across {metrics.days} days, "
             f"{metrics.precip_wet_days} of them wet; no day reached "
-            f"{config['heavy_rain_mm']:.0f} mm."
+            f"{config['heavy_rain_mm']:.0f} mm (precipitation panel)."
         )
 
     dry = _event(events, "dry_spell")
     if dry is not None:
         captions.append(
             f"Longest dry spell {_fmt_date(dry.start)} to {_fmt_date(dry.end)}: "
-            f"{int(dry.value)} days under {dry.detail['threshold_mm']:.0f} mm/day."
+            f"{int(dry.value)} days under {dry.detail['threshold_mm']:.0f} mm/day "
+            f"(precipitation panel)."
         )
 
     hot = _event(events, "hot_day")
     if hot is not None:
         captions.append(
             f"Hottest day {_fmt_date(hot.start)} at {hot.value:.1f} °C, with "
-            f"{hot.detail['hot_days']} days at or above {config['hot_day_c']:.0f} °C."
+            f"{hot.detail['hot_days']} days at or above {config['hot_day_c']:.0f} °C "
+            f"(temperature panel)."
         )
 
     cool = _event(events, "cool_period")
     if cool is not None:
         captions.append(
             f"Coolest stretch {_fmt_date(cool.start)} to {_fmt_date(cool.end)}: "
-            f"{cool.detail['days']} days averaging {cool.value:.1f} °C."
+            f"{cool.detail['days']} days averaging {cool.value:.1f} °C "
+            f"(temperature panel)."
         )
 
     return captions[:limit]

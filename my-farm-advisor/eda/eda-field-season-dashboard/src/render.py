@@ -207,7 +207,7 @@ def render_dashboard(
     ax_ndvi.set_ylabel("NDVI (field mean)", fontsize=FONT["axis"], color=INK)
     _panel_title(
         ax_ndvi,
-        "Vegetation vigour",
+        "01 \u00b7 NDVI \u2014 vegetation vigour",
         f"{len(scenes)} scene{'' if len(scenes) == 1 else 's'} in season \u00b7 "
         f"{len(field_year.scenes) - len(scenes)} outside window",
     )
@@ -248,7 +248,7 @@ def render_dashboard(
         )
 
     ax_rain.set_ylabel("Daily rain (mm)", fontsize=FONT["axis"], color=INK)
-    _panel_title(ax_rain, "Water supply",
+    _panel_title(ax_rain, "02 \u00b7 Precipitation \u2014 water supply",
                  f"{metrics.precip_total_mm:.0f} mm season total \u00b7 "
                  f"{metrics.precip_wet_days} wet days")
     handles = [
@@ -288,7 +288,7 @@ def render_dashboard(
         ax_temp.axvspan(cool.start, cool.end, color=TMIN_COLOR, alpha=0.16, linewidth=0, zorder=1)
 
     ax_temp.set_ylabel("Air temperature (\u00b0C)", fontsize=FONT["axis"], color=INK)
-    _panel_title(ax_temp, "Temperature and extremes",
+    _panel_title(ax_temp, "03 \u00b7 Temperature and extremes",
                  f"mean {metrics.tmean_mean_c:.1f} \u00b0C \u00b7 min {metrics.tmin_min_c:.1f} \u00b7 "
                  f"max {metrics.tmax_max_c:.1f}")
     ax_temp.legend(loc="upper left", frameon=False, fontsize=FONT["legend"], ncol=3)
@@ -318,8 +318,9 @@ def render_dashboard(
     ax_gdd.set_ylabel("Cumulative GDD (\u00b0C\u00b7d)", fontsize=FONT["axis"], color=INK)
     _panel_title(
         ax_gdd,
-        "Heat accumulation",
-        f"base {GDD_BASE_C:.0f} \u00b0C, cap {GDD_CAP_C:.0f} \u00b0C, from {season_start:%d %b}",
+        "04 \u00b7 Cumulative GDD \u2014 heat accumulation",
+        f"base {GDD_BASE_C:.0f} \u00b0C, cap {GDD_CAP_C:.0f} \u00b0C, "
+        f"from {season_start.day} {season_start:%b}",
     )
     ax_gdd.legend(loc="upper left", frameon=False, fontsize=FONT["legend"])
 

@@ -21,12 +21,12 @@ The NDVI curve rises from 0.13 on 10 May to a 0.56 peak on 19 Jul, holds near 0.
 through early September, then falls to 0.17 by 2 October. The captions on the figure
 are generated from those detections, not written by hand:
 
-> • NDVI peaks at 0.56 on 19 Jul, 913 GDD into a 1961 GDD season.
-> • Rapid green-up between 09 Jun and 19 Jul: NDVI 0.27 to 0.56 (+0.29).
-> • Season-end decline between 02 Sep and 02 Oct: NDVI 0.52 to 0.17 (-67%).
-> • Wettest day 05 Aug: 51 mm; 524 mm fell across 214 days, 76 of them wet.
-> • Hottest day 27 Jul at 36.6 °C, with 26 days at or above 32 °C.
-> • Coolest stretch 21 Apr to 04 May: 14 days averaging 8.6 °C.
+> • NDVI peaks at 0.56 on 19 Jul, 913 GDD into a 1961 GDD season (NDVI and GDD panels).
+> • Rapid green-up between 09 Jun and 19 Jul: NDVI 0.27 to 0.56, +0.29 (NDVI panel).
+> • Season-end decline between 02 Sep and 02 Oct: NDVI 0.52 to 0.17, -67% (NDVI panel).
+> • Wettest day 05 Aug: 51 mm; 524 mm fell across 214 days, 76 of them wet (precipitation panel).
+> • Hottest day 27 Jul at 36.6 °C, with 26 days at or above 32 °C (temperature panel).
+> • Coolest stretch 21 Apr to 04 May: 14 days averaging 8.6 °C (temperature panel).
 
 ## Quick start
 
@@ -54,15 +54,17 @@ Outputs:
 
 ## The four panels
 
-1. **Vegetation vigour** — field-mean Sentinel-2 NDVI at each scene date. Shaded bands
-   are stretches longer than 25 days with no scene; the panel subtitle and footer give
-   the counts, so a gap is never mistaken for a collapse.
-2. **Water supply** — daily precipitation bars against the season cumulative. The
-   heaviest days are annotated; the longest dry spell is shaded.
-3. **Temperature and extremes** — daily max and min with a min–max band, reference
+The figure numbers and names each panel so the required metric is explicit.
+
+1. **01 · NDVI — vegetation vigour** — field-mean Sentinel-2 NDVI at each scene date.
+   Shaded bands are stretches longer than 25 days with no scene; the panel subtitle and
+   footer give the counts, so a gap is never mistaken for a collapse.
+2. **02 · Precipitation — water supply** — daily precipitation bars against the season
+   cumulative. The heaviest days are annotated; a dry spell, when detected, is shaded.
+3. **03 · Temperature and extremes** — daily max and min with a min–max band, reference
    lines at 32 °C and 0 °C, and the hottest day called out.
-4. **Heat accumulation** — cumulative GDD from the season start, with markers at NDVI
-   scene dates and the date the season crossed 50 % of its GDD.
+4. **04 · Cumulative GDD — heat accumulation** — cumulative GDD from the season start,
+   with markers at NDVI scene dates and the date the season crossed 50 % of its GDD.
 
 A thin vertical rule at each scene date crosses all four panels. That is the alignment:
 every panel is reading the same dates, not just the same columns.
