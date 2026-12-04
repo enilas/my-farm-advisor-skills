@@ -1,0 +1,107 @@
+# Field-Season Dashboard
+
+One field, one growing season, four aligned panels. This skill turns the approved
+`data-pipeline` inputs into a single PNG an advisor can read in ten seconds, plus the
+manifest and daily table that let a reviewer check every number on it.
+
+![Field-season dashboard for il-f1, 2023, corn](examples/assignment-3-dashboard/output/field-season-dashboard_il-f1_2023.png)
+
+## The worked example
+
+| Item | Value |
+|---|---|
+| Field | `il-f1` — Illinois, Iroquois County, 957 acres |
+| Year | 2023 |
+| CDL crop | **Corn**, 98.1 % of classified field pixels |
+| Sentinel NDVI | 7 scenes in 2023; 6 inside the 1 Apr – 31 Oct window |
+| Weather | `daily_weather.csv`, 365 days, zero nulls in 2023 |
+| Season totals | 524 mm precipitation · 1,961 GDD (base 10 °C, cap 30 °C) |
+
+The NDVI curve rises from 0.13 on 10 May to a 0.56 peak on 19 Jul, holds near 0.52
+through early September, then falls to 0.17 by 2 October. The captions on the figure
+are generated from those detections, not written by hand:
+
+> • NDVI peaks at 0.56 on 19 Jul, 913 GDD into a 1961 GDD season.
+> • Rapid green-up between 09 Jun and 19 Jul: NDVI 0.27 to 0.56 (+0.29).
+> • Season-end decline between 02 Sep and 02 Oct: NDVI 0.52 to 0.17 (-67%).
+> • Wettest day 05 Aug: 51 mm; 524 mm fell across 214 days, 76 of them wet.
+> • Hottest day 27 Jul at 36.6 °C, with 26 days at or above 32 °C.
+> • Coolest stretch 21 Apr to 04 May: 14 days averaging 8.6 °C.
+
+## Quick start
+
+```bash
+export DATA_PIPELINE_DATA_ROOT=$HOME/my-farm-advisor-runtime
+
+# from the skill root
+"$DATA_PIPELINE_DATA_ROOT/data-pipeline/.venv/bin/python" src/run.py \
+  --field il-f1 --year 2023 --out-dir build
+```
+
+Or refresh the committed example in one step:
+
+```bash
+examples/assignment-3-dashboard/build.sh "$DATA_PIPELINE_DATA_ROOT"
+```
+
+Outputs:
+
+| File | Purpose |
+|---|---|
+| `field-season-dashboard_<field>_<year>.png` | the dashboard |
+| `field-season-dashboard_<field>_<year>.json` | input hashes, metrics, events, captions |
+| `field-season-dashboard_<field>_<year>_aligned_daily.csv` | the daily frame behind every panel |
+
+## The four panels
+
+1. **Vegetation vigour** — field-mean Sentinel-2 NDVI at each scene date. Shaded bands
+   are stretches longer than 25 days with no scene; the panel subtitle and footer give
+   the counts, so a gap is never mistaken for a collapse.
+2. **Water supply** — daily precipitation bars against the season cumulative. The
+   heaviest days are annotated; the longest dry spell is shaded.
+3. **Temperature and extremes** — daily max and min with a min–max band, reference
+   lines at 32 °C and 0 °C, and the hottest day called out.
+4. **Heat accumulation** — cumulative GDD from the season start, with markers at NDVI
+   scene dates and the date the season crossed 50 % of its GDD.
+
+A thin vertical rule at each scene date crosses all four panels. That is the alignment:
+every panel is reading the same dates, not just the same columns.
+
+## Why Sentinel-only
+
+The pipeline also stores a 15-scene annual NDVI composite for this field. It is **not**
+used here: that product merges 7 Sentinel scenes with 8 Landsat scenes, and on `il-f1`
+the two sensors disagree by roughly 0.3 NDVI at peak (0.56 vs 0.87). Concatenating
+them would draw a sensor change as a crop change. The dashboard uses the per-scene
+Sentinel rasters, and reports the 7-scene reality instead of hiding it.
+
+## Inputs
+
+Only `data-pipeline` and its children are read:
+
+```text
+growers/il-grower/farms/il-grower-illinois/
+├── derived/tables/il_grower_illinois_2023_cdl.csv      crop-year selection
+└── fields/il-f1/
+    ├── boundary/field_boundary.geojson                  acres, county, NDVI mask
+    ├── weather/daily_weather.csv                        precipitation, temperature
+    └── satellite/sentinel/2023/sentinel_*/sentinel_*_ndvi.tif
+```
+
+## Options
+
+| Flag | Default | Effect |
+|---|---|---|
+| `--field`, `--year` | required | which field-year |
+| `--data-root` | `$DATA_PIPELINE_DATA_ROOT` | runtime root or its `data-pipeline` child |
+| `--season-start`, `--season-end` | `04-01`, `10-31` | season window (MM-DD) |
+| `--threshold KEY=VALUE` | see [GUIDE.md](GUIDE.md) | override one event threshold |
+| `--ndvi-full-scale` | off | pin the NDVI axis to 0–1 |
+| `--dpi` | 130 | PNG resolution |
+
+## Read next
+
+- [GUIDE.md](GUIDE.md) — stage contract, metric definitions, thresholds, figure rules.
+- [PROVENANCE.md](PROVENANCE.md) — what is original code and which inputs are allowed.
+- [INDEX.md](INDEX.md) — file map.
+- [examples/assignment-3-dashboard/README.md](examples/assignment-3-dashboard/README.md) — the committed run.

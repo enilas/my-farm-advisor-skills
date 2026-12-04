@@ -161,6 +161,21 @@ still feeds the compact soil panel of the full-season field report; the standalo
 per-field soil figure is the USDA **texture triangle** above — sand/silt/clay lives in
 the triangle, not in bar charts of unrelated numbers side by side.
 
+### Field-season dashboard — one field-year, four aligned panels
+
+[`eda/eda-field-season-dashboard/`](my-farm-advisor/eda/eda-field-season-dashboard/README.md)
+renders a single field-year as one image: Sentinel-2 NDVI, daily precipitation,
+temperature extremes, and cumulative GDD on a shared date axis, with the CDL table
+selecting the crop and generated callouts naming the events that shaped the curve.
+Committed example: **`il-f1`, 2023, corn** (98.1 % CDL), 7 Sentinel scenes, 524 mm
+and 1,961 GDD across the 1 Apr – 31 Oct window.
+
+![Field-season dashboard for il-f1, 2023](my-farm-advisor/eda/eda-field-season-dashboard/examples/assignment-3-dashboard/output/field-season-dashboard_il-f1_2023.png)
+
+Refresh it with `my-farm-advisor/eda/eda-field-season-dashboard/examples/assignment-3-dashboard/build.sh <runtime-root>`.
+`--year` and `--field` are parameters, so the all-years image is a loop over the
+same command, not new code.
+
 ### Per-year crop classification anywhere — keyless satellite imagery
 
 Rendered by [`render_worldcereal.py`](my-farm-advisor/data-pipeline/src/scripts/render_worldcereal.py) and [`render_worldcereal_cdl.py`](my-farm-advisor/data-pipeline/src/scripts/render_worldcereal_cdl.py)

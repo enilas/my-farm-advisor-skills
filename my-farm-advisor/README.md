@@ -294,6 +294,19 @@ single-page `report.html` under `<runtime>/derived/eda/field-portfolio/`.
 PDF from a browser. A committed copy lives at
 [`eda/eda-field-portfolio/examples/assignment-2-report/output/report.html`](eda/eda-field-portfolio/examples/assignment-2-report/output/report.html).
 
+### Custom EDA skill: `eda-field-season-dashboard`
+
+[`eda/eda-field-season-dashboard/`](eda/eda-field-season-dashboard/README.md) is the
+single-field-year counterpart: a runnable skill that renders **one** field-season as
+one aligned image — Sentinel-2 NDVI, daily precipitation, temperature extremes, and
+cumulative GDD on a shared date axis. The CDL table selects the crop-year, and the
+caption strip is generated from the same event records that drive the plot
+annotations, so no sentence appears without a detector behind it. The committed
+example is `il-f1`, 2023, corn (98.1 % CDL): 7 Sentinel scenes, 524 mm, 1,961 GDD.
+Because `--field` and `--year` are parameters, the all-years image is a loop.
+
+![Field-season dashboard for il-f1, 2023](eda/eda-field-season-dashboard/examples/assignment-3-dashboard/output/field-season-dashboard_il-f1_2023.png)
+
 ## Typical Workflow
 
 ```mermaid
