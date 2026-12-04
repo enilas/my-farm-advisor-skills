@@ -188,11 +188,16 @@ def _load_weather(
     expected = pd.date_range(start, end, freq="D")
     season = frame[(frame["date"] >= start) & (frame["date"] <= end)]
     season = season.set_index("date").reindex(expected).rename_axis("date").reset_index()
-    gaps = int(season[list(WEATHER_REQUIRED)].isna().all(axis=1).sum())
-    if gaps:
+    nulls = season[list(WEATHER_REQUIRED)].isna()
+    if bool(nulls.to_numpy().any()):
+        counts = ", ".join(
+            f"{column}={int(count)}" for column, count in nulls.sum().items() if count
+        )
+        first_bad = season.loc[nulls.any(axis=1), "date"].iloc[0]
         raise DashboardError(
-            f"Weather file {path} is missing {gaps} day(s) between "
-            f"{start.date()} and {end.date()}; the season window needs a continuous series."
+            f"Weather file {path} has missing values between {start.date()} and "
+            f"{end.date()} ({counts}); first bad day {first_bad.date()}. "
+            "The season window needs a complete, continuous series."
         )
 
     return frame, season

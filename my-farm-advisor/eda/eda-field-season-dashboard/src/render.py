@@ -24,6 +24,7 @@ from matplotlib.patches import Patch  # noqa: E402
 from events import Event, short_label  # noqa: E402
 from inputs import FieldYear  # noqa: E402
 from metrics import SeasonMetrics, add_season_columns, per_scene_gdd  # noqa: E402
+from metrics import GDD_BASE_C, GDD_CAP_C  # noqa: E402
 
 INK = "#1f2933"
 MUTED = "#52606d"
@@ -207,7 +208,7 @@ def render_dashboard(
     _panel_title(
         ax_ndvi,
         "Vegetation vigour",
-        f"{len(scenes)} scenes in season \u00b7 "
+        f"{len(scenes)} scene{'' if len(scenes) == 1 else 's'} in season \u00b7 "
         f"{len(field_year.scenes) - len(scenes)} outside window",
     )
     ax_ndvi.legend(loc="upper left", frameon=False, fontsize=FONT["legend"], ncol=2)
@@ -315,8 +316,11 @@ def render_dashboard(
         fontsize=FONT["annot"] + 0.5, color=GDD_COLOR, fontweight="bold",
     )
     ax_gdd.set_ylabel("Cumulative GDD (\u00b0C\u00b7d)", fontsize=FONT["axis"], color=INK)
-    _panel_title(ax_gdd, "Heat accumulation",
-                 "base 10 \u00b0C, cap 30 \u00b0C, from 1 Apr")
+    _panel_title(
+        ax_gdd,
+        "Heat accumulation",
+        f"base {GDD_BASE_C:.0f} \u00b0C, cap {GDD_CAP_C:.0f} \u00b0C, from {season_start:%d %b}",
+    )
     ax_gdd.legend(loc="upper left", frameon=False, fontsize=FONT["legend"])
 
     # ---- shared axis -----------------------------------------------------

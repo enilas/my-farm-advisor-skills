@@ -116,3 +116,66 @@ def gdd_at(frame: pd.DataFrame, when: pd.Timestamp) -> float:
 
 def per_scene_gdd(frame: pd.DataFrame, scene_dates: list[pd.Timestamp]) -> dict[pd.Timestamp, float]:
     return {when: gdd_at(frame, when) for when in scene_dates}
+
+
+@dataclass(frozen=True)
+class DataQuality:
+    """Whether the field-year is dense enough to read as a season.
+
+    Sparse is a warning, never a failure: a two-scene year is a real answer with
+    honest gaps, but the run should say so out loud and record it.
+    """
+
+    scenes_total: int
+    scenes_in_season: int
+    max_scene_gap_days: int | None
+    min_valid_pixel_share: float | None
+    sparse: bool
+    warnings: tuple[str, ...]
+
+    def as_dict(self) -> dict[str, Any]:
+        payload = asdict(self)
+        payload["warnings"] = list(self.warnings)
+        return payload
+
+
+def assess_quality(
+    field_year: FieldYear,
+    min_scenes: int = 4,
+    max_gap_days: int = 45,
+    min_valid_share: float = 0.5,
+) -> DataQuality:
+    """Flag sparse NDVI coverage without pretending the data is unusable."""
+
+    scenes = list(field_year.scenes_in_season)
+    total = len(field_year.scenes)
+    warnings: list[str] = []
+
+    if not scenes:
+        return DataQuality(total, 0, None, None, True, ("no Sentinel scene inside the season window",))
+
+    dates = [scene.scene_date for scene in scenes]
+    gaps = [(later - earlier).days for earlier, later in zip(dates, dates[1:])]
+    max_gap = max(gaps) if gaps else None
+    reference = max(scene.valid_pixels for scene in scenes)
+    shares = [scene.valid_pixels / reference for scene in scenes] if reference else []
+    min_share = min(shares) if shares else None
+
+    if len(scenes) < min_scenes:
+        warnings.append(f"only {len(scenes)} Sentinel scene(s) in season (minimum {min_scenes})")
+    if max_gap is not None and max_gap > max_gap_days:
+        warnings.append(f"largest scene gap is {max_gap} days (maximum {max_gap_days})")
+    if min_share is not None and min_share < min_valid_share:
+        warnings.append(
+            f"a scene has only {min_share:.0%} of the best scene's valid pixels "
+            f"(minimum {min_valid_share:.0%})"
+        )
+
+    return DataQuality(
+        scenes_total=total,
+        scenes_in_season=len(scenes),
+        max_scene_gap_days=max_gap,
+        min_valid_pixel_share=None if min_share is None else round(min_share, 4),
+        sparse=bool(warnings),
+        warnings=tuple(warnings),
+    )

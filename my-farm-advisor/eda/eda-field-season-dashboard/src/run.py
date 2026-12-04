@@ -25,7 +25,7 @@ if str(_HERE) not in sys.path:
 
 from events import DEFAULT_THRESHOLDS, build_captions, detect_events  # noqa: E402
 from inputs import DashboardError, input_provenance, load_field_year  # noqa: E402
-from metrics import align_ndvi, summarize  # noqa: E402
+from metrics import align_ndvi, assess_quality, summarize  # noqa: E402
 from render import render_dashboard  # noqa: E402
 
 VERSION = "0.1.0"
@@ -105,6 +105,7 @@ def run(args: argparse.Namespace) -> dict:
 
     aligned = align_ndvi(field_year.season, field_year)
     metrics = summarize(field_year.season)
+    quality = assess_quality(field_year)
     events = detect_events(field_year, metrics, thresholds)
     captions = build_captions(field_year, metrics, events, thresholds)
 
@@ -159,6 +160,7 @@ def run(args: argparse.Namespace) -> dict:
         ],
         "scenes_in_season": [scene.scene_date.date().isoformat() for scene in field_year.scenes_in_season],
         "metrics": metrics.as_dict(),
+        "data_quality": quality.as_dict(),
         "events": [event.as_dict() for event in events],
         "captions": captions,
         "inputs": input_provenance(field_year),
@@ -170,14 +172,19 @@ def run(args: argparse.Namespace) -> dict:
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     if not args.quiet:
+        scene_count = len(field_year.scenes_in_season)
         print(f"dashboard  {png_path}")
         print(f"manifest   {manifest_path}")
         print(f"daily      {table_path}")
         print(
             f"{field_year.field_id} {field_year.year} {field_year.cdl_crop} "
-            f"({field_year.cdl_purity:.1f}% CDL) \u00b7 {len(field_year.scenes_in_season)} scenes "
+            f"({field_year.cdl_purity:.1f}% CDL) \u00b7 {scene_count} scene"
+            f"{'' if scene_count == 1 else 's'} "
             f"\u00b7 {metrics.precip_total_mm:.0f} mm \u00b7 {metrics.gdd_total:.0f} GDD"
         )
+
+    for warning in quality.warnings:
+        print(f"warning: sparse NDVI coverage \u2014 {warning}", file=sys.stderr)
 
     return manifest
 

@@ -105,6 +105,11 @@ set so a reader can tell a default from a local choice.
 | `field-season-dashboard_<field>_<year>.json` | inputs with sha256, metrics, events, captions |
 | `field-season-dashboard_<field>_<year>_aligned_daily.csv` | the daily frame any panel can be checked against |
 
+The manifest also carries a `data_quality` block: in-season scene count, largest
+scene gap, the lowest per-scene valid-pixel share, and a `sparse` flag with its
+reasons. Sparsity warns on stderr and records in the manifest; it never fails a run,
+because a genuinely thin year is still a real answer.
+
 Default destination is a working directory. The committed example writes its PNG to
 `examples/assignment-3-dashboard/output/`, the only location `ASSET_POLICY.md`
 permits tracked generated output.
@@ -116,7 +121,11 @@ permits tracked generated output.
   series would show a sensor change as a crop change. If a future run needs denser
   sampling, add a sensor column and plot the sensors separately — do not concatenate.
 - **Seven scenes is a sparse curve.** The shaded gaps are the honest read; they are not
-  a crop failure and must not be described as one.
+  a crop failure and must not be described as one. `data_quality` records the count,
+  the largest gap, and each scene's valid-pixel share in the manifest.
+- **One calendar year per run.** The season window must start and end in the same
+  year, so a Southern-Hemisphere season that crosses New Year needs a two-year window
+  and is not supported yet.
 - **No planting date exists in the data.** GDD starts at the season window, which is a
   convention, not an observation. Frost runs are recorded in the manifest (last spring
   frost, first fall frost) but are not captioned: without a planting date, "frost after
