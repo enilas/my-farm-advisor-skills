@@ -161,20 +161,58 @@ still feeds the compact soil panel of the full-season field report; the standalo
 per-field soil figure is the USDA **texture triangle** above — sand/silt/clay lives in
 the triangle, not in bar charts of unrelated numbers side by side.
 
-### Field-season dashboard — one field-year, four aligned panels
+### Assignment 3 — field-season dashboard
 
+Skill:
 [`eda/eda-field-season-dashboard/`](my-farm-advisor/eda/eda-field-season-dashboard/README.md)
-renders a single field-year as one image: Sentinel-2 NDVI, daily precipitation,
-temperature extremes, and cumulative GDD on a shared date axis, with the CDL table
-selecting the crop and generated callouts naming the events that shaped the curve.
-Committed example: **`il-f1`, 2023, corn** (98.1 % CDL), 7 Sentinel scenes, 524 mm
-and 1,961 GDD across the 1 Apr – 31 Oct window.
+— one field-year as one image, four panels on a shared date axis: Sentinel-2 NDVI,
+daily precipitation, temperature extremes, cumulative GDD. Committed example:
+**`il-f1`, 2023, corn** (98.1 % CDL), 7 Sentinel scenes, 524 mm, 1,961 GDD.
 
 ![Field-season dashboard for il-f1, 2023](my-farm-advisor/eda/eda-field-season-dashboard/examples/assignment-3-dashboard/output/field-season-dashboard_il-f1_2023.png)
 
-Refresh it with `my-farm-advisor/eda/eda-field-season-dashboard/examples/assignment-3-dashboard/build.sh <runtime-root>`.
-`--year` and `--field` are parameters, so the all-years image is a loop over the
-same command, not new code.
+**Inputs** — all under `$DATA_PIPELINE_DATA_ROOT`, read only from `data-pipeline`
+and its children. Paths below are relative to
+`growers/il-grower/farms/il-grower-illinois/`:
+
+- `fields/il-f1/satellite/sentinel/2023/sentinel_*/sentinel_*_ndvi.tif` — Sentinel-2 NDVI
+- `fields/il-f1/weather/daily_weather.csv` — NASA POWER daily weather
+- `derived/tables/il_grower_illinois_2023_cdl.csv` — crop-year selection
+- `fields/il-f1/boundary/field_boundary.geojson` — acres, county, NDVI mask
+
+**Weather metrics** — season precipitation total (524 mm) and wet days, wettest day,
+daily Tmax/Tmin with a min–max band and 32 °C / 0 °C references, days ≥ 32 °C (26),
+cumulative GDD `max(0, min(Tmean, 30 °C) − 10 °C)` = 1,961 °C·d, and the date the
+season crossed 50 % of its GDD (24 Jul). Detectors cover heavy rain, dry spells, heat,
+cool periods, and frost.
+
+**Output** — the committed image is
+`my-farm-advisor/eda/eda-field-season-dashboard/examples/assignment-3-dashboard/output/field-season-dashboard_il-f1_2023.png`.
+Regenerating under the runtime writes `eda/field-season-dashboard/field-season-dashboard_il-f1_2023.png`
+**relative to `data-pipeline`**; the committed copy exists only because
+`ASSET_POLICY.md` permits tracked output at `examples/**/output/`.
+
+**Rerun:**
+
+```bash
+export DATA_PIPELINE_DATA_ROOT=$HOME/my-farm-advisor-runtime
+
+# one command, rebuilds the committed fixture
+my-farm-advisor/eda/eda-field-season-dashboard/examples/assignment-3-dashboard/build.sh "$DATA_PIPELINE_DATA_ROOT"
+
+# or write under the canonical runtime output root
+"$DATA_PIPELINE_DATA_ROOT/data-pipeline/.venv/bin/python" \
+  my-farm-advisor/eda/eda-field-season-dashboard/src/run.py \
+  --field il-f1 --year 2023 \
+  --out-dir "$DATA_PIPELINE_DATA_ROOT/data-pipeline/eda/field-season-dashboard"
+```
+
+**Known limitations** — NDVI is Sentinel-only (the annual composite merges Landsat and
+the sensors differ by ~0.3 NDVI at peak); no planting date exists, so GDD starts at the
+1 Apr window; six in-season scenes leave gaps up to 40 days; weather is one NASA POWER
+cell, not a field measurement; CDL is annual and classified, so purity is reported
+rather than rounded away. `--year` and `--field` are parameters, so the all-years image
+is a loop over the same command, not new code.
 
 ### Per-year crop classification anywhere — keyless satellite imagery
 

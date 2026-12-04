@@ -67,6 +67,24 @@ Outputs:
 A thin vertical rule at each scene date crosses all four panels. That is the alignment:
 every panel is reading the same dates, not just the same columns.
 
+## Weather metrics
+
+Computed from `daily_weather.csv` for the season window; the same numbers appear in
+the manifest and on the figure.
+
+- **Precipitation** — daily `PRECTOTCORR` (mm/day), the running sum, wet days
+  (`≥ 1 mm`), and the wettest day. On `il-f1` 2023: 524 mm over 214 days, 76 wet days,
+  wettest 51 mm on 5 Aug.
+- **Temperature** — daily `T2M_MAX` / `T2M_MIN` with a min–max band and reference
+  lines at 32 °C (heat) and 0 °C (frost). On `il-f1` 2023: mean 18.7 °C, min −4.7 °C,
+  max 36.6 °C, 26 days `≥ 32 °C`, 2 `≥ 35 °C`.
+- **Cumulative GDD** — `max(0, min((T2M_MAX + T2M_MIN) / 2, 30 °C) − 10 °C)` per day,
+  summed from the season start: 1,961 °C·d, 50 % crossed on 24 Jul.
+- **Event detectors** — heavy rain `≥ 25 mm` (very heavy `≥ 40 mm`), dry spell `≥ 14`
+  days under `1 mm/day`, hot day `≥ 32 °C`, cool period `≥ 5` days with mean `< 15 °C`,
+  frost `T2M_MIN < 0 °C`, NDVI rise `≥ 0.10`, NDVI dip `≥ 0.08` and `≥ 10 %`.
+  Thresholds are overridable with `--threshold key=value`.
+
 ## Why Sentinel-only
 
 The pipeline also stores a 15-scene annual NDVI composite for this field. It is **not**
@@ -74,6 +92,23 @@ used here: that product merges 7 Sentinel scenes with 8 Landsat scenes, and on `
 the two sensors disagree by roughly 0.3 NDVI at peak (0.56 vs 0.87). Concatenating
 them would draw a sensor change as a crop change. The dashboard uses the per-scene
 Sentinel rasters, and reports the 7-scene reality instead of hiding it.
+
+## Known limitations
+
+- **Sentinel-only by design.** See [Why Sentinel-only](#why-sentinel-only); do not add
+  Landsat to the same line, add a sensor column and plot them separately.
+- **No planting date exists in the data.** GDD starts at the 1 Apr – 31 Oct window,
+  printed on the figure. Frost runs are recorded in the manifest but never captioned,
+  because "frost after emergence" cannot be claimed without a planting date.
+- **Sparse sampling.** Six in-season scenes leave gaps up to 40 days; the shaded bands
+  are the honest read, not a crop failure. `data_quality` records the scene count, the
+  largest gap, and each scene's valid-pixel share, and warns on stderr.
+- **Weather is one NASA POWER cell** at the field centroid — not a field measurement,
+  so it cannot resolve within-field variation.
+- **CDL is annual and classified.** Purity below ~90 % means the year is not a clean
+  single-crop year; report the class list instead of rounding to one crop.
+- **One calendar year per run.** A season that crosses New Year (Southern Hemisphere)
+  is not supported yet.
 
 ## Inputs
 

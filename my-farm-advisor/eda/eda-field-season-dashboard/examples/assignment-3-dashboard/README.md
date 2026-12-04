@@ -38,6 +38,11 @@ The script runs `src/run.py` into a temp directory and copies only the PNG here.
 `FIELD_ID` / `FIELD_YEAR` to refresh a different field-year; the first argument may be
 the runtime root or its `data-pipeline` child.
 
+To write into the canonical runtime output root instead, call `src/run.py` directly
+with `--out-dir "$DATA_PIPELINE_DATA_ROOT/data-pipeline/eda/field-season-dashboard"`.
+The PNG then lands at `eda/field-season-dashboard/field-season-dashboard_<field>_<year>.png`
+relative to `data-pipeline`.
+
 ## Why it is committed
 
 `ASSET_POLICY.md` allows generated outputs in Git at exactly one location:
